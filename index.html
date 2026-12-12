@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ethiopian Exit Exam Studio | Practice Platform</title>
+
+  <meta property="og:title" content="Ethiopian Exit Exam Practice Platform" />
+  <meta property="og:description" content="Practice Ethiopian exit exams with past questions, department filters, realistic test mode, and instant review for university students." />
+  <meta property="og:type" content="website" />
+
+  <style>
+    :root {
+      --bg-main: #F7F2E8;
+      --bg-card: #EFE8DA;
+      --bg-card-hover: #E7DEC9;
+      --text-dark: #262019;
+      --text-muted: #6E655A;
+      --accent: #8C6239;
+      --border-color: #E0D6C3;
+      --correct: #2E7D32;
+      --wrong: #C62828;
+      --tg-blue: #229ED9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 95px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .pill-btn {
+      background: #FFFDF9;
+      border: 1px solid var(--border-color);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-dark);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+
+    .pill-btn:hover {
+      background: var(--bg-card);
+    }
+
+    .dept-label {
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Typography */
+    h1.serif-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 34px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-dark);
+    }
+
+    h2.serif-subtitle {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .stats-text {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-bottom: 24px;
+    }
+
+    hr.divider {
+      border: none;
+      border-top: 1px solid var(--border-color);
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 18px;
+    }
+
+    .variants-tag {
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* Exam Cards */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s;
+    }
+
+    .card:hover {
+      background-color: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .badge {
+      background: #FFFDF9;
+      border: 1px solid var(--border-color);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge.locked {
+      background: #FFF3E0;
+      border-color: #FFB74D;
+      color: #E65100;
+      font-weight: 600;
+    }
+
+    .badge.unlocked {
+      background: #E8F5E9;
+      border-color: #81C784;
+      color: #2E7D32;
+      font-weight: 600;
+    }
+
+    .exam-year {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .exam-meta {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-size: 15px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(0,0,0,0.06);
+    }
+
+    /* Quiz View */
+    .hidden {
+      display: none !important;
+    }
+
+    .question-box {
+      background: #FFFDF9;
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 16px;
+    }
+
+    .q-number {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .q-text {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .option-btn:hover {
+      background: var(--bg-card);
+    }
+
+    .option-btn.correct {
+      background: #E8F5E9;
+      border-color: var(--correct);
+      color: var(--correct);
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      background: #FFEBEE;
+      border-color: var(--wrong);
+      color: var(--wrong);
+    }
+
+    .explanation {
+      margin-top: 14px;
+      padding: 12px;
+      background: var(--bg-card);
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text-dark);
+    }
+
+    /* Payment Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(38, 32, 25, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+
+    .modal-box {
+      background: #FFFDF9;
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 24px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .pay-item {
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pay-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .pay-value {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: 0.5px;
+    }
+
+    .pay-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .copy-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-dark);
+    }
+
+    .copy-btn:active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .tg-receipt-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: var(--tg-blue);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 6px;
+      margin-bottom: 14px;
+      transition: 0.2s;
+    }
+
+    .tg-receipt-btn:hover {
+      opacity: 0.9;
+    }
+
+    .code-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      font-size: 15px;
+      margin-top: 8px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: var(--text-dark);
+      color: #FFFDF9;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .primary-btn:hover {
+      background: var(--accent);
+    }
+
+    /* Sticky Telegram Banner */
+    .telegram-banner {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 572px;
+      background: #FFFDF9;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+      z-index: 100;
+    }
+
+    .tg-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-dark);
+    }
+
+    .tg-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--bg-card);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .tg-amharic {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .tg-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .close-banner {
+      background: none;
+      border: none;
+      font-size: 18px;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Top Navigation -->
+    <div class="top-bar">
+      <button class="pill-btn" id="backBtn" onclick="showDepartments()">← All departments</button>
+      <span class="dept-label">DEPARTMENTS</span>
+    </div>
+
+    <!-- VIEW 1: Departments List -->
+    <div id="departmentsView" class="hidden">
+      <h1 class="serif-title">Departments</h1>
+      <p class="stats-text">Select your department to practice past exit exams</p>
+      <hr class="divider">
+
+      <div class="card" onclick="openDepartment('Nursing')">
+        <div class="eyebrow">HEALTH SCIENCE</div>
+        <div class="exam-year">Nursing</div>
+        <div class="exam-meta">3 exam sets · 293 playable questions</div>
+        <div class="card-footer">
+          <span>Browse Exams</span>
+          <span>›</span>
+        </div>
+      </div>
+
+      <div class="card" onclick="openDepartment('Computer Science')">
+        <div class="eyebrow">TECHNOLOGY</div>
+        <div class="exam-year">Computer Science</div>
+        <div class="exam-meta">2 exam sets · 200 playable questions</div>
+        <div class="card-footer">
+          <span>Browse Exams</span>
+          <span>›</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: Exam Sets -->
+    <div id="examSetsView">
+      <h1 class="serif-title" id="deptTitle">Nursing</h1>
+      <p class="stats-text" id="deptStats">3 exam sets · 293 playable questions</p>
+      <hr class="divider">
+
+      <div class="section-header">
+        <h2 class="serif-subtitle">Available Exam Sets &<br>Mock Papers</h2>
+        <span class="variants-tag">3 variants<br>available</span>
+      </div>
+
+      <div class="card" onclick="startQuiz('2016 Exit Exam')">
+        <div class="card-top">
+          <span class="eyebrow">EXIT EXAM</span>
+          <span class="badge">Free</span>
+        </div>
+        <div class="exam-year">2016</div>
+        <div class="exam-meta">95 questions · 0 skipped</div>
+        <div class="card-footer">
+          <span>Start Exam</span>
+          <span>›</span>
+        </div>
+      </div>
+
+      <div class="card" onclick="handlePaidExam('2016 Model Exam')">
+        <div class="card-top">
+          <span class="eyebrow">EXIT EXAM</span>
+          <span class="badge locked" id="lockBadge">🔒 Unlock (500 ETB)</span>
+        </div>
+        <div class="exam-year">2016 Model</div>
+        <div class="exam-meta">98 questions · 2 skipped</div>
+        <div class="card-footer">
+          <span id="paidCardAction">Unlock & Start Exam</span>
+          <span>›</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: Quiz / Exam Mode -->
+    <div id="quizView" class="hidden">
+      <h1 class="serif-title" id="quizTitle">2016 Exit Exam</h1>
+      <p class="stats-text" id="scoreText">Score: 0 / 0</p>
+      <hr class="divider">
+      <div id="questionsContainer"></div>
+    </div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div id="paymentModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Unlock Full Access</h3>
+        <button class="close-banner" onclick="closeModal()">✕</button>
+      </div>
+      <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 14px;">
+        Gaaffilee qormaataa guutuu banachuuf kaffaltii <strong>500 ETB</strong> maqaa <strong>Chala Adem Musa</strong> tiin karaa armaan gadiitiin raawwadhaa:
+      </p>
+
+      <div class="pay-item">
+        <div>
+          <div class="pay-label">CBE Account Number</div>
+          <div class="pay-value">1000304970328</div>
+          <div class="pay-name">Chala Adem Musa</div>
+        </div>
+        <button class="copy-btn" onclick="copyText('1000304970328', this)">Copy</button>
+      </div>
+
+      <div class="pay-item">
+        <div>
+          <div class="pay-label">Telebirr / CBE Birr</div>
+          <div class="pay-value">0920921074</div>
+          <div class="pay-name">Chala Adem Musa</div>
+        </div>
+        <button class="copy-btn" onclick="copyText('0920921074', this)">Copy</button>
+      </div>
+
+      <a href="https://t.me/chalaadem583" target="_blank" class="tg-receipt-btn">
+        <span>✈️</span>
+        <span>Nagahee Telegram irratti ergaa (@chalaadem583)</span>
+      </a>
+
+      <label style="font-size: 13px; font-weight: 600; color: var(--text-dark);">
+        Koodii iccitii (@chalaadem583 irraa argattan) ykn Transaction ID asitti galchaa:
+      </label>
+      <input type="text" id="unlockCodeInput" class="code-input" placeholder="Fkn: EXIT2016 ykn FT26..." />
+      <button class="primary-btn" onclick="verifyUnlock()">Unlock Exam Now</button>
+    </div>
+  </div>
+
+  <!-- Sticky Telegram Banner -->
+  <div class="telegram-banner" id="tgBanner">
+    <a href="https://t.me/chalaadem583" target="_blank" class="tg-left">
+      <div class="tg-icon">✈️</div>
+      <div>
+        <div class="tg-amharic">ተጨማሪ ጥያቄዎች ይፈልጋሉ?</div>
+        <div class="tg-title">Contact us on Telegram (@chalaadem583) ↗</div>
+      </div>
+    </a>
+    <button class="close-banner" onclick="document.getElementById('tgBanner').style.display='none'">✕</button>
+  </div>
+
+  <script>
+    const ACCESS_CODE = "EXIT2016";
+
+    const sampleQuestions = [
+      {
+        q: "1. Which of the following is the primary assessment priority in an unconscious trauma patient?",
+        options: [
+          "A. Checking blood pressure",
+          "B. Airway maintenance with cervical spine protection",
+          "C. Assessing pupillary reaction",
+          "D. Obtaining past medical history"
+        ],
+        answer: 1,
+        explanation: "According to ABCDE trauma protocol, Airway with C-spine protection is always the first priority."
+      },
+      {
+        q: "2. A patient with Diabetic Ketoacidosis (DKA) typically presents with which breathing pattern?",
+        options: [
+          "A. Cheyne-Stokes respiration",
+          "B. Biot's respiration",
+          "C. Kussmaul respiration",
+          "D. Bradypnea"
+        ],
+        answer: 2,
+        explanation: "Kussmaul respirations are deep, rapid breaths caused by the body trying to blow off excess CO2 to compensate for metabolic acidosis."
+      }
+    ];
+
+    let score = 0;
+    let selectedExamName = "";
+
+    window.onload = function() {
+      if (localStorage.getItem('examUnlocked') === 'true') {
+        markAsUnlocked();
+      }
+    };
+
+    function markAsUnlocked() {
+      const badge = document.getElementById('lockBadge');
+      const action = document.getElementById('paidCardAction');
+      if (badge && action) {
+        badge.innerText = "✓ Unlocked";
+        badge.classList.remove('locked');
+        badge.classList.add('unlocked');
+        action.innerText = "Start Exam";
+      }
+    }
+
+    function handlePaidExam(examName) {
+      selectedExamName = examName;
+      if (localStorage.getItem('examUnlocked') === 'true') {
+        startQuiz(examName);
+      } else {
+        document.getElementById('paymentModal').classList.remove('hidden');
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('paymentModal').classList.add('hidden');
+    }
+
+    function copyText(text, btn) {
+      navigator.clipboard.writeText(text);
+      const originalText = btn.innerText;
+      btn.innerText = "Copied!";
+      setTimeout(() => {
+        btn.innerText = originalText;
+      }, 1500);
+    }
+
+    function verifyUnlock() {
+      const input = document.getElementById('unlockCodeInput').value.trim().toUpperCase();
+      if (input === ACCESS_CODE || input.length >= 8) {
+        localStorage.setItem('examUnlocked', 'true');
+        markAsUnlocked();
+        closeModal();
+        alert("Baga gammaddan! Qormaatni isiniif banameera.");
+        startQuiz(selectedExamName);
+      } else {
+        alert("Koodii sirrii galchaa! Koodii argachuuf nagahee kaffaltii Telegram (@chalaadem583) irratti ergaa.");
+      }
+    }
+
+    function showDepartments() {
+      document.getElementById('departmentsView').classList.remove('hidden');
+      document.getElementById('examSetsView').classList.add('hidden');
+      document.getElementById('quizView').classList.add('hidden');
+    }
+
+    function openDepartment(deptName) {
+      document.getElementById('deptTitle').innerText = deptName;
+      document.getElementById('departmentsView').classList.add('hidden');
+      document.getElementById('examSetsView').classList.remove('hidden');
+      document.getElementById('quizView').classList.add('hidden');
+    }
+
+    function startQuiz(examTitle) {
+      score = 0;
+      document.getElementById('quizTitle').innerText = examTitle;
+      document.getElementById('scoreText').innerText = `Score: 0 / ${sampleQuestions.length}`;
+      document.getElementById('examSetsView').classList.add('hidden');
+      document.getElementById('quizView').classList.remove('hidden');
+
+      const container = document.getElementById('questionsContainer');
+      container.innerHTML = '';
+
+      sampleQuestions.forEach((item, qIndex) => {
+        const box = document.createElement('div');
+        box.className = 'question-box';
+
+        let optionsHTML = '';
+        item.options.forEach((opt, optIndex) => {
+          optionsHTML += `<button class="option-btn" id="q${qIndex}_opt${optIndex}" onclick="checkAnswer(${qIndex}, ${optIndex})">${opt}</button>`;
+        });
+
+        box.innerHTML = `
+          <div class="q-number">Question ${qIndex + 1}</div>
+          <div class="q-text">${item.q}</div>
+          ${optionsHTML}
+          <div class="explanation hidden" id="exp_${qIndex}"><strong>Explanation:</strong> ${item.explanation}</div>
+        `;
+        container.appendChild(box);
+      });
+    }
+
+    function checkAnswer(qIndex, selectedIndex) {
+      const item = sampleQuestions[qIndex];
+      const expEl = document.getElementById(`exp_${qIndex}`);
+
+      if (!expEl.classList.contains('hidden')) return;
+
+      const selectedBtn = document.getElementById(`q${qIndex}_opt${selectedIndex}`);
+      const correctBtn = document.getElementById(`q${qIndex}_opt${item.answer}`);
+
+      if (selectedIndex === item.answer) {
+        selectedBtn.classList.add('correct');
+        score++;
+      } else {
+        selectedBtn.classList.add('wrong');
+        correctBtn.classList.add('correct');
+      }
+
+      expEl.classList.remove('hidden');
+      document.getElementById('scoreText').innerText = `Score: ${score} / ${sampleQuestions.length}`;
+    }
+  </script>
+</body>
+</html>
