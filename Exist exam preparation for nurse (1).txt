@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ethiopian Exit Exam Studio | Practice Platform</title>
+
+  <meta property="og:title" content="Ethiopian Exit Exam Practice Platform" />
+  <meta property="og:description" content="Practice Ethiopian exit exams with past questions, department filters, realistic test mode, and instant review for university students." />
+  <meta property="og:type" content="website" />
+
+  <style>
+    :root {
+      --bg-main: #F7F2E8;
+      --bg-card: #EFE8DA;
+      --bg-card-hover: #E7DEC9;
+      --text-dark: #262019;
+      --text-muted: #6E655A;
+      --accent: #8C6239;
+      --border-color: #E0D6C3;
+      --correct: #2E7D32;
+      --wrong: #C62828;
+      --tg-blue: #229ED9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 80px;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Header */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--accent);
+    }
+
+    .pill-btn {
+      background: #FFFDF9;
+      border: 1px solid var(--border-color);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-dark);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+
+    .pill-btn:hover {
+      background: var(--bg-card-hover);
+    }
+
+    /* Hero & Filters */
+    .hero {
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    select {
+      flex: 1;
+      min-width: 180px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: #FFFDF9;
+      color: var(--text-dark);
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* Question Cards */
+    .q-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .q-text {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: #FFFDF9;
+      color: var(--text-dark);
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      background: var(--bg-card-hover);
+    }
+
+    .opt-btn.correct {
+      background: #E8F5E9;
+      border-color: var(--correct);
+      color: var(--correct);
+      font-weight: 600;
+    }
+
+    .opt-btn.wrong {
+      background: #FFEBEE;
+      border-color: var(--wrong);
+      color: var(--wrong);
+      font-weight: 600;
+    }
+
+    .explanation {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #FFFDF9;
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      display: none;
+    }
+
+    .explanation.show {
+      display: block;
+    }
+
+    /* Score Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #FFFDF9;
+      border-top: 1px solid var(--border-color);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .score-text {
+      font-weight: 700;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="top-bar">
+      <div class="brand">Exit Exam Studio</div>
+      <button class="pill-btn" onclick="resetQuiz()">Reset Quiz</button>
+    </div>
+
+    <div class="hero">
+      <h1>Ethiopian Exit Exam Practice</h1>
+      <p>Select your department and practice with instant feedback and explanations.</p>
+    </div>
+
+    <div class="controls">
+      <select id="deptFilter" onchange="renderQuestions()">
+        <option value="all">All Departments</option>
+        <option value="Computer Science">Computer Science</option>
+        <option value="Accounting & Finance">Accounting & Finance</option>
+        <option value="Nursing">Nursing</option>
+        <option value="Civil Engineering">Civil Engineering</option>
+      </select>
+    </div>
+
+    <div id="quizContainer"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="score-text" id="scoreDisplay">Score: 0 / 0</div>
+    <button class="pill-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">Top ↑</button>
+  </div>
+
+  <script>
+    const questionsData = [
+      {
+        dept: "Computer Science",
+        year: "2016 E.C.",
+        question: "Which data structure uses the Last-In, First-Out (LIFO) principle?",
+        options: ["Queue", "Stack", "Linked List", "Binary Tree"],
+        answer: 1,
+        explanation: "A Stack follows LIFO, meaning the last element added is the first one to be removed."
+      },
+      {
+        dept: "Computer Science",
+        year: "2016 E.C.",
+        question: "Which SQL command is used to remove all records from a table without deleting the table structure?",
+        options: ["DROP", "DELETE", "TRUNCATE", "REMOVE"],
+        answer: 2,
+        explanation: "TRUNCATE removes all rows from a table quickly while keeping the table structure intact."
+      },
+      {
+        dept: "Accounting & Finance",
+        year: "2016 E.C.",
+        question: "Which financial statement reports a company's assets, liabilities, and equity at a specific point in time?",
+        options: ["Income Statement", "Statement of Cash Flows", "Balance Sheet", "Statement of Retained Earnings"],
+        answer: 2,
+        explanation: "The Balance Sheet (Statement of Financial Position) shows assets = liabilities + equity on a given date."
+      },
+      {
+        dept: "Nursing",
+        year: "2016 E.C.",
+        question: "What is the normal resting adult respiratory rate range per minute?",
+        options: ["8–10 breaths/min", "12–20 breaths/min", "22–30 breaths/min", "30–40 breaths/min"],
+        answer: 1,
+        explanation: "A normal healthy adult typically breathes 12 to 20 times per minute at rest."
+      },
+      {
+        dept: "Civil Engineering",
+        year: "2016 E.C.",
+        question: "Which test is commonly used on-site to determine the workability of fresh concrete?",
+        options: ["Compression Test", "Slump Test", "Tensile Test", "Los Angeles Abrasion Test"],
+        answer: 1,
+        explanation: "The Concrete Slump Test measures the consistency and workability of fresh concrete before it sets."
+      }
+    ];
+
+    let score = 0;
+    let answeredCount = 0;
+
+    function renderQuestions() {
+      const filter = document.getElementById("deptFilter").value;
+      const container = document.getElementById("quizContainer");
+      container.innerHTML = "";
+
+      const filtered = filter === "all"
+        ? questionsData
+        : questionsData.filter(q => q.dept === filter);
+
+      score = 0;
+      answeredCount = 0;
+      updateScore(filtered.length);
+
+      filtered.forEach((item, qIndex) => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const meta = `<div class="q-meta"><span>${item.dept}</span><span>${item.year}</span></div>`;
+        const qText = `<div class="q-text">${qIndex + 1}. ${item.question}</div>`;
+
+        let optionsHtml = `<div class="options" id="opts-${qIndex}">`;
+        item.options.forEach((opt, oIndex) => {
+          optionsHtml += `<button class="opt-btn" onclick="checkAnswer(${qIndex}, ${oIndex}, ${item.answer}, ${filtered.length})">${String.fromCharCode(65 + oIndex)}. ${opt}</button>`;
+        });
+        optionsHtml += `</div>`;
+
+        const expHtml = `<div class="explanation" id="exp-${qIndex}"><strong>Explanation:</strong> ${item.explanation}</div>`;
+
+        card.innerHTML = meta + qText + optionsHtml + expHtml;
+        container.appendChild(card);
+      });
+    }
+
+    function checkAnswer(qIndex, selectedIndex, correctIndex, total) {
+      const optsDiv = document.getElementById(`opts-${qIndex}`);
+      const buttons = optsDiv.querySelectorAll("button");
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === correctIndex) {
+          btn.classList.add("correct");
+        } else if (idx === selectedIndex) {
+          btn.classList.add("wrong");
+        }
+      });
+
+      if (selectedIndex === correctIndex) {
+        score++;
+      }
+      answeredCount++;
+      updateScore(total);
+
+      document.getElementById(`exp-${qIndex}`).classList.add("show");
+    }
+
+    function updateScore(total) {
+      document.getElementById("scoreDisplay").textContent = `Score: ${score} / ${total}`;
+    }
+
+    function resetQuiz() {
+      renderQuestions();
+    }
+
+    renderQuestions();
+  </script>
+</body>
+</html>
